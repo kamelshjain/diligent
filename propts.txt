@@ -1,0 +1,88 @@
+"Initialize a new Node.js project. Install the following npm packages: express, mongoose, cors, dotenv, bcryptjs, jsonwebtoken, and nodemon as a dev dependency."
+
+"Create an index.js file. Set up a basic Express server that listens on a port (e.g., 5001). Include the cors middleware and middleware to parse JSON request bodies. Load environment variables from a .env file."
+
+"Create a config folder with a db.js file. Inside db.js, write a function to connect to a MongoDB Atlas database using Mongoose. Use a MONGO_URI variable from the .env file. Call this connection function from index.js."
+
+"Create a models folder. I need three Mongoose models:
+
+User Model (User.js): Fields for email (String, required, unique), password (String, required). Add a method to hash the password using bcryptjs before saving.
+
+Product Model (Product.js): Fields for name (String), description (String), price (Number), imageUrl (String), and category (String).
+
+Profile Model (Profile.js): Fields for user (Type: ObjectId, ref: 'User'), fullName (String), shippingAddress (String), billingAddress (String), and phone (String)."
+
+Phase 2: Backend API Endpoints
+"Create an Express router file for products (routes/products.js). Create two GET routes:
+
+GET /api/products: Fetch all products from the database.
+
+GET /api/products/:id: Fetch a single product by its ID. Mount this router in index.js."
+
+"Create an Express router file for authentication (routes/auth.js).
+
+POST /api/auth/signup: Takes email and password. Hash the password, create a new User, and also create an associated empty Profile linked to this new user's ID. Return a JWT token.
+
+POST /api/auth/login: Takes email and password. Find the user by email, compare the password with bcryptjs.compare(), and if it matches, return a JWT token. Mount this router in index.js."
+
+"Create a middleware file (middleware/authMiddleware.js). This middleware should verify the jsonwebtoken (JWT) sent in the Authorization header. If valid, it should attach the user's ID to the req object (e.g., req.user)."
+
+"Create an Express router file for profiles (routes/profile.js). Protect all routes in this file with the authMiddleware.
+
+GET /api/profile/me: Find and return the profile data for the currently logged-in user (using the ID from the middleware).
+
+PUT /api/profile: Find the logged-in user's profile and update it with the data from the request body (fullName, addresses, phone). This will be used for both setup and editing. Mount this router in index.js."
+
+Phase 3: Frontend Setup (React & React Router)
+"Create a new React project named frontend using Vite. After setup, cd into the frontend directory and install axios (for API calls) and react-router-dom (for navigation)."
+
+"In main.jsx, wrap the <App /> component with BrowserRouter. In App.jsx, set up the main routes for the site. I need routes for:
+
+/ (HomePage)
+
+/product/:id (ProductDetailsPage)
+
+/cart (CartPage)
+
+/login (LoginPage)
+
+/signup (SignupPage)
+
+/profile-setup (ProfileSetupPage)"
+
+"Create a pages folder and a components folder. Create placeholder components for each page I listed in the previous step (HomePage, ProductDetailsPage, CartPage, etc.). Also, create a Header.jsx component for navigation."
+
+Phase 4: Frontend Feature Implementation
+"In HomePage.jsx, use useState and useEffect to fetch all products from the GET /api/products endpoint using axios. Map over the results and display them in a grid. Make each product a Link (from react-router-dom) to its details page. In ProductDetailsPage.jsx, use the useParams hook to get the product ID from the URL. Fetch data for that single product from GET /api/products/:id and display its details (image, name, description, price)."
+
+"I need two React Contexts to manage global state:
+
+AuthContext: Should store the user's token, authentication status (isLoggedIn), and functions for login and logout. The login function should save the token to localStorage.
+
+CartContext: Should store an array of cartItems. It needs functions for addToCart(product), removeFromCart(id), and updateQuantity(id, quantity). This context should also use localStorage to persist the cart." Wrap the entire application in App.jsx with these context providers.
+
+"In SignupPage.jsx, create a form for email and password. On submit, POST to /api/auth/signup. On success, call the login function from AuthContext with the returned token and navigate the user to the /profile-setup page. In LoginPage.jsx, create a form for email and password. On submit, POST to /api/auth/login, call the login function, and navigate to the home page (/)."
+
+"In ProfileSetupPage.jsx, create a form with fields for Full Name, Shipping Address, Billing Address, and Phone. On submit, send a PUT request to /api/profile with the form data (include the auth token in the headers). On success, navigate to the home page (/)."
+
+"On the ProductDetailsPage.jsx, add an 'Add to Cart' button. On click, call the addToCart function from CartContext. In CartPage.jsx, get the cartItems from CartContext. Map over them and display each item's details, quantity (with +/- buttons), and a 'Remove' button. Connect these buttons to the removeFromCart and updateQuantity functions. Also, display the total price of the cart."
+
+Phase 5: Account Management & Side Menu
+"Create a new 'protected' route component that checks if the user is logged in (using AuthContext). If not, it should redirect to /login. Now, create a new layout component called AccountLayout.jsx. This component should display a side menu on the left and a content area on the right (using the React Router <Outlet /> component)."
+
+"In App.jsx, create a new route structure that uses the AccountLayout and is protected by your auth check:
+
+JavaScript
+
+<Route path="/account" element={<ProtectedOutlet />}>
+  <Route element={<AccountLayout />}>
+    <Route path="profile" element={<EditProfilePage />} />
+    <Route path="address" element={<EditAddressPage />} />
+  </Route>
+</Route>
+```"
+"In the AccountLayout.jsx side menu, add NavLink components from react-router-dom that point to /account/profile (for 'Edit Profile') and /account/address (for 'Edit Address'). Create the EditProfilePage.jsx and EditAddressPage.jsx components.
+
+EditProfilePage: Should have a form for 'Full Name' and 'Phone'.
+
+EditAddressPage: Should have a form for 'Shipping Address' and 'Billing Address'. Both components should, in a useEffect, GET data from /api/profile/me to pre-fill the forms. On submit, they should PUT the updated data to /api/profile."
